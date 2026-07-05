@@ -182,11 +182,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <h1><span data-i18n="hero_title1">Trouvez votre</span> <span class="gradient-text" data-i18n="hero_title2">job idéal</span></h1>
   <p class="hero-subtitle" data-i18n="hero_subtitle">Recherche d'emplois tech & créatifs au Maroc, Espagne, France, Belgique et Pays-Bas. Propulsé par 4 APIs gratuites.</p>
   <div class="hero-flags">
-    <div class="flag-badge" data-country="morocco"><span>🇲🇦</span><span data-i18n="country_morocco">Maroc</span></div>
-    <div class="flag-badge" data-country="spain"><span>🇪🇸</span><span data-i18n="country_spain">Espagne</span></div>
-    <div class="flag-badge" data-country="france"><span>🇫🇷</span><span data-i18n="country_france">France</span></div>
-    <div class="flag-badge" data-country="belgium"><span>🇧🇪</span><span data-i18n="country_belgium">Belgique</span></div>
-    <div class="flag-badge" data-country="netherlands"><span>🇳🇱</span><span data-i18n="country_netherlands">Pays-Bas</span></div>
+    <div class="flag-badge" data-country="morocco" data-lang="ar"><span>🇲🇦</span><span data-i18n="country_morocco">Maroc</span></div>
+    <div class="flag-badge" data-country="spain" data-lang="es"><span>🇪🇸</span><span data-i18n="country_spain">Espagne</span></div>
+    <div class="flag-badge" data-country="france" data-lang="fr"><span>🇫🇷</span><span data-i18n="country_france">France</span></div>
+    <div class="flag-badge" data-country="belgium" data-lang="fr"><span>🇧🇪</span><span data-i18n="country_belgium">Belgique</span></div>
+    <div class="flag-badge" data-country="netherlands" data-lang="nl"><span>🇳🇱</span><span data-i18n="country_netherlands">Pays-Bas</span></div>
   </div>
 </section>
 
@@ -772,6 +772,7 @@ document.querySelectorAll('.flag-badge').forEach(badge => {
   badge.addEventListener('click', () => {
     document.querySelectorAll('.flag-badge').forEach(b => b.classList.remove('active'));
     badge.classList.add('active');
+    setLang(badge.dataset.lang);
     document.getElementById('countryFilter').value = badge.dataset.country;
     filterJobs();
   });

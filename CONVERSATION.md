@@ -28,3 +28,9 @@ FR, EN, ES, NL, AR — full i18n for all UI text
 - Source badge on each job card
 - Demo data fallback if APIs fail
 - Deduplication across APIs
+
+## Fixes
+- Flag badges now change language + filter country on click (instead of just country filter)
+- Fixed Arbeitnow redirect to `www.` domain
+- Fixed Freehire field mapping (company vs company_name, work_mode vs job_type)
+- Added html tag stripping for descriptions

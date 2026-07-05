@@ -1,0 +1,783 @@
+<!DOCTYPE html><html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JobFinder — Recherche emploi IT & Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --gold: #C9A84C; --gold-light: #F0C866; --gold-dim: #8A6A1E;
+  --brown-dark: #1A1208; --brown-surface: #231A0A; --brown-card: #2E2010; --brown-card-hover: #3A2A14; --brown-border: #4A3418;
+  --dark-text: #F5ECD7; --dark-text-secondary: #C4B595; --dark-muted: #A08B68;
+  --beige-bg: #FAF3E8; --beige-surface: #F5ECDC; --beige-card: #FFFCF5; --beige-card-hover: #FFF5E6; --beige-border: #D4B97A;
+  --light-text: #2C1A06; --light-text-secondary: #7A5A30; --light-muted: #A08050;
+  --btn-primary: #C9A84C; --btn-primary-hover: #E0C060; --btn-text: #1A1208;
+}
+[data-theme="dark"] {
+  --bg: var(--brown-dark); --surface: var(--brown-surface); --card: var(--brown-card); --card-hover: var(--brown-card-hover);
+  --border: var(--brown-border); --text: var(--dark-text); --text-secondary: var(--dark-text-secondary); --muted: var(--dark-muted);
+  --primary: var(--gold); --primary-hover: var(--gold-light); --accent: var(--gold);
+  --shadow: 0 4px 24px rgba(0,0,0,0.5); --gradient: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  --tag-bg: rgba(201,168,76,0.12); --tag-border: rgba(201,168,76,0.22);
+}
+[data-theme="light"] {
+  --bg: var(--beige-bg); --surface: var(--beige-surface); --card: var(--beige-card); --card-hover: var(--beige-card-hover);
+  --border: var(--beige-border); --text: var(--light-text); --text-secondary: var(--light-text-secondary); --muted: var(--light-muted);
+  --primary: #8A5C1E; --primary-hover: #A07030; --accent: #C9A84C;
+  --shadow: 0 4px 20px rgba(42,26,6,0.12); --gradient: linear-gradient(135deg, #8A5C1E 0%, #C9A84C 100%);
+  --tag-bg: rgba(138,92,30,0.08); --tag-border: rgba(138,92,30,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s}
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.03;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:0.10}
+.bg-orb-1{width:600px;height:600px;background:var(--gold);top:-200px;right:-200px;animation:float 20s ease-in-out infinite}
+.bg-orb-2{width:500px;height:500px;background:var(--gold-dim);bottom:-150px;left:-150px;animation:float 25s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-30px) scale(1.05)}66%{transform:translate(-20px,20px) scale(0.95)}}
+.header{position:relative;z-index:10;padding:16px 0;border-bottom:1px solid var(--border);background:var(--surface);backdrop-filter:blur(20px)}
+.header-inner{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:40px;height:40px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--btn-text);box-shadow:0 4px 15px rgba(201,168,76,0.3)}
+.logo-text{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.logo-text span{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lang-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.lang-btn:hover,.lang-btn.active{background:var(--tag-bg);color:var(--primary);border-color:var(--primary)}
+.theme-btn{width:34px;height:34px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .2s;font-size:16px;display:flex;align-items:center;justify-content:center}
+.theme-btn:hover{border-color:var(--primary);color:var(--primary)}
+
+.hero{position:relative;z-index:10;padding:44px 24px 24px;max-width:1400px;margin:0 auto;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 18px;background:var(--tag-bg);border:1px solid var(--tag-border);border-radius:100px;font-size:12px;font-weight:600;color:var(--primary);margin-bottom:18px}
+.hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;line-height:1.1;margin-bottom:12px;letter-spacing:-1.5px}
+.hero h1 .gradient-text{background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-subtitle{font-size:15px;color:var(--text-secondary);max-width:620px;margin:0 auto 24px;line-height:1.6}
+.hero-flags{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+.flag-badge{display:flex;align-items:center;gap:7px;padding:9px 16px;background:var(--card);border:1px solid var(--border);border-radius:100px;font-size:13px;font-weight:500;transition:all .3s;cursor:pointer}
+.flag-badge:hover,.flag-badge.active{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 0 30px rgba(201,168,76,0.12)}
+
+.search-section{position:relative;z-index:10;max-width:900px;margin:0 auto 28px;padding:0 24px}
+.search-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:10px;margin-bottom:14px}
+.search-input-wrapper{flex:1;position:relative}
+.search-input-wrapper i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+.search-input{width:100%;padding:12px 14px 12px 40px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;transition:all .2s}
+.search-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(201,168,76,0.1)}
+.search-input::placeholder{color:var(--muted)}
+.search-btn{padding:12px 28px;background:var(--gradient);border:none;border-radius:10px;color:var(--btn-text);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.search-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(201,168,76,0.35)}
+.search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.search-btn .spinner{display:none;width:15px;height:15px;border:2px solid rgba(0,0,0,0.2);border-top-color:var(--btn-text);border-radius:50%;animation:spin .8s linear infinite}
+.search-btn.loading .spinner{display:inline-block}
+.search-btn.loading .btn-text{display:none}
+[data-theme="light"] .search-btn .spinner{border-color:rgba(255,255,255,0.3);border-top-color:white}
+[data-theme="light"] .search-btn{color:white}
+@keyframes spin{to{transform:rotate(360deg)}}
+.filters-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter-select{padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:12px;font-family:inherit;cursor:pointer;transition:all .2s;min-width:120px;flex:1}
+.filter-select:focus{outline:none;border-color:var(--primary)}
+
+.stats-bar{position:relative;z-index:10;max-width:1400px;margin:0 auto 28px;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px;transition:all .3s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.stat-icon.jobs{background:var(--tag-bg);color:var(--primary)}
+.stat-icon.companies{background:rgba(201,168,76,0.12);color:var(--primary)}
+.stat-icon.remote{background:rgba(201,168,76,0.12);color:var(--primary)}
+.stat-icon.countries{background:rgba(201,168,76,0.12);color:var(--primary)}
+.stat-info h3{font-size:20px;font-weight:800;line-height:1}
+.stat-info p{font-size:11px;color:var(--text-secondary);margin-top:3px}
+
+.source-badge{font-size:10px;padding:2px 6px;border-radius:3px;font-weight:600;margin-left:6px;vertical-align:middle}
+.source-arbeitnow{background:rgba(201,168,76,.15);color:var(--primary)}
+.source-freehire{background:rgba(16,185,129,.15);color:#34D399}
+.source-cosmoquick{background:rgba(59,130,246,.15);color:#60A5FA}
+.source-meetfrank{background:rgba(139,92,246,.15);color:#A78BFA}
+.source-demo{background:rgba(255,107,53,.15);color:#FF8C5A}
+
+.results-section{position:relative;z-index:10;max-width:1400px;margin:0 auto;padding:0 24px 50px}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.results-count{font-size:14px;font-weight:600}
+.results-count span{color:var(--primary)}
+.sort-select{padding:7px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:inherit;cursor:pointer}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+.job-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gradient);transform:scaleX(0);transition:transform .3s}
+.job-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow)}
+.job-card:hover::before{transform:scaleX(1)}
+.job-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px}
+.job-title{font-size:14px;font-weight:700;line-height:1.3;margin-bottom:3px}
+.job-company{font-size:12px;color:var(--text-secondary);font-weight:500}
+.job-salary{background:var(--tag-bg);color:var(--primary);padding:4px 9px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap}
+.job-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.job-tag{padding:3px 9px;background:var(--surface);border:1px solid var(--border);border-radius:5px;font-size:10px;font-weight:500;color:var(--text-secondary)}
+.job-tag.remote{background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.2);color:var(--primary)}
+.job-footer{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border)}
+.job-meta{display:flex;gap:12px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.job-meta i{margin-right:3px}
+.job-apply-btn{padding:6px 14px;background:transparent;border:1px solid var(--primary);border-radius:7px;color:var(--primary);font-size:11px;font-weight:600;text-decoration:none;transition:all .2s}
+.job-apply-btn:hover{background:var(--primary);color:var(--btn-text)}
+[data-theme="light"] .job-apply-btn:hover{color:white}
+
+.empty-state{text-align:center;padding:50px 24px}
+.empty-state-icon{font-size:48px;margin-bottom:16px;opacity:.5}
+.empty-state h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.empty-state p{color:var(--text-secondary);font-size:14px}
+
+.footer{position:relative;z-index:10;border-top:1px solid var(--border);padding:28px 24px;text-align:center;color:var(--muted);font-size:12px}
+.footer a{color:var(--primary);text-decoration:none}
+.footer-line{width:50px;height:1px;background:var(--border);margin:0 auto 12px}
+
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;max-width:650px;width:100%;max-height:85vh;overflow-y:auto}
+.modal-header{padding:22px 22px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:14px}
+.modal-close:hover{background:#F85149;color:white;border-color:#F85149}
+.modal-body{padding:14px 22px 22px}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:3px}
+.modal-company{font-size:14px;color:var(--text-secondary);margin-bottom:14px}
+.modal-section{margin-bottom:14px}
+.modal-section h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:5px}
+.modal-section p,.modal-section li{font-size:13px;line-height:1.7;color:var(--text-secondary)}
+.modal-section ul{padding-left:18px}
+.modal-section li{margin-bottom:2px}
+.modal-apply-btn{display:block;width:100%;padding:12px;background:var(--gradient);border:none;border-radius:10px;color:var(--btn-text);font-size:14px;font-weight:700;text-decoration:none;text-align:center;margin-top:16px;transition:all .2s}
+.modal-apply-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(201,168,76,0.3)}
+[data-theme="light"] .modal-apply-btn{color:white}
+
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 22px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;font-weight:500;z-index:2000;transform:translateY(100px);opacity:0;transition:all .3s;box-shadow:var(--shadow);max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.error{border-color:#F85149}
+.toast.success{border-color:var(--primary)}
+
+@media(max-width:768px){.search-row{flex-direction:column}.jobs-grid{grid-template-columns:1fr}.hero-flags{gap:6px}.flag-badge{padding:7px 12px;font-size:12px}.stats-bar{grid-template-columns:repeat(2,1fr)}.filters-row .filter-select{min-width:100px}}
+::selection{background:rgba(201,168,76,0.3);color:var(--text)}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="logo"><div class="logo-icon"><i class="fas fa-briefcase"></i></div><div class="logo-text">Job<span>Finder</span></div></a>
+    <div class="header-right">
+      <button class="lang-btn" data-lang="fr" title="Français">FR</button>
+      <button class="lang-btn" data-lang="en" title="English">EN</button>
+      <button class="lang-btn" data-lang="es" title="Español">ES</button>
+      <button class="lang-btn" data-lang="nl" title="Nederlands">NL</button>
+      <button class="lang-btn" data-lang="ar" title="العربية">AR</button>
+      <button class="theme-btn" id="themeToggle" title="Toggle theme"><span id="themeIcon">🌙</span></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge"><i class="fas fa-bolt"></i> <span data-i18n="hero_badge">100% Gratuit — Multi-API</span></div>
+  <h1><span data-i18n="hero_title1">Trouvez votre</span> <span class="gradient-text" data-i18n="hero_title2">job idéal</span></h1>
+  <p class="hero-subtitle" data-i18n="hero_subtitle">Recherche d'emplois tech & créatifs au Maroc, Espagne, France, Belgique et Pays-Bas. Propulsé par 4 APIs gratuites.</p>
+  <div class="hero-flags">
+    <div class="flag-badge" data-country="morocco"><span>🇲🇦</span><span data-i18n="country_morocco">Maroc</span></div>
+    <div class="flag-badge" data-country="spain"><span>🇪🇸</span><span data-i18n="country_spain">Espagne</span></div>
+    <div class="flag-badge" data-country="france"><span>🇫🇷</span><span data-i18n="country_france">France</span></div>
+    <div class="flag-badge" data-country="belgium"><span>🇧🇪</span><span data-i18n="country_belgium">Belgique</span></div>
+    <div class="flag-badge" data-country="netherlands"><span>🇳🇱</span><span data-i18n="country_netherlands">Pays-Bas</span></div>
+  </div>
+</section>
+
+<section class="search-section">
+  <div class="search-box">
+    <div class="search-row">
+      <div class="search-input-wrapper"><i class="fas fa-search"></i><input type="text" class="search-input" id="searchInput" data-i18n-placeholder="search_placeholder" placeholder="Développeur, Designer, Data Scientist..."></div>
+      <button class="search-btn" id="searchBtn"><span class="spinner"></span><span class="btn-text"><i class="fas fa-search"></i> <span data-i18n="search_btn">Rechercher</span></span></button>
+    </div>
+    <div class="filters-row">
+      <select class="filter-select" id="countryFilter">
+        <option value="" data-i18n="filter_all_countries">Tous les pays</option>
+        <option value="morocco">🇲🇦 <span data-i18n="country_morocco">Maroc</span></option>
+        <option value="spain">🇪🇸 <span data-i18n="country_spain">Espagne</span></option>
+        <option value="france">🇫🇷 <span data-i18n="country_france">France</span></option>
+        <option value="belgium">🇧🇪 <span data-i18n="country_belgium">Belgique</span></option>
+        <option value="netherlands">🇳🇱 <span data-i18n="country_netherlands">Pays-Bas</span></option>
+      </select>
+      <select class="filter-select" id="typeFilter">
+        <option value="" data-i18n="filter_all_types">Tous les types</option>
+        <option value="fulltime" data-i18n="filter_fulltime">Temps plein</option>
+        <option value="parttime" data-i18n="filter_parttime">Temps partiel</option>
+        <option value="contract" data-i18n="filter_contract">Freelance / Contrat</option>
+        <option value="internship" data-i18n="filter_internship">Stage</option>
+      </select>
+      <select class="filter-select" id="remoteFilter">
+        <option value="" data-i18n="filter_all_remote">Tous les modes</option>
+        <option value="remote" data-i18n="filter_remote">Télétravail</option>
+        <option value="onsite" data-i18n="filter_onsite">Sur site</option>
+        <option value="hybrid" data-i18n="filter_hybrid">Hybride</option>
+      </select>
+      <select class="filter-select" id="categoryFilter">
+        <option value="" data-i18n="filter_all_cats">Toutes les catégories</option>
+        <option value="development" data-i18n="filter_dev">Développement</option>
+        <option value="design" data-i18n="filter_design">Design & UX</option>
+        <option value="data" data-i18n="filter_data">Data & AI</option>
+        <option value="devops" data-i18n="filter_devops">DevOps & Cloud</option>
+        <option value="marketing" data-i18n="filter_marketing">Marketing Digital</option>
+        <option value="product" data-i18n="filter_product">Product Management</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="stats-bar" id="statsBar">
+  <div class="stat-card"><div class="stat-icon jobs"><i class="fas fa-briefcase"></i></div><div class="stat-info"><h3 id="statJobs">0</h3><p data-i18n="stat_jobs">Offres disponibles</p></div></div>
+  <div class="stat-card"><div class="stat-icon companies"><i class="fas fa-building"></i></div><div class="stat-info"><h3 id="statCompanies">0</h3><p data-i18n="stat_companies">Entreprises</p></div></div>
+  <div class="stat-card"><div class="stat-icon remote"><i class="fas fa-laptop-house"></i></div><div class="stat-info"><h3 id="statRemote">0</h3><p data-i18n="stat_remote">Télétravail</p></div></div>
+  <div class="stat-card"><div class="stat-icon countries"><i class="fas fa-globe-europe"></i></div><div class="stat-info"><h3>5</h3><p data-i18n="stat_countries">Pays couverts</p></div></div>
+</section>
+
+<section class="results-section">
+  <div class="results-header"><div class="results-count"><span data-i18n="results_found">Résultats</span>: <span id="resultsCount">0</span></div><select class="sort-select" id="sortSelect"><option value="newest" data-i18n="sort_newest">Plus récent</option><option value="oldest" data-i18n="sort_oldest">Plus ancien</option></select></div>
+  <div class="jobs-grid" id="jobsGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none;"><div class="empty-state-icon">🔍</div><h3 data-i18n="empty_title">Aucun résultat</h3><p data-i18n="empty_desc">Essayez de modifier vos critères de recherche</p></div>
+</section>
+
+<footer class="footer"><div class="footer-line"></div><p data-i18n="footer_text">JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank</p></footer>
+
+<div class="modal-overlay" id="jobModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div><h2 class="modal-title" id="modalTitle">Job Title</h2><p class="modal-company" id="modalCompany">Company</p></div>
+      <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APIS = {
+  arbeitnow: 'https://www.arbeitnow.com/api/job-board-api',
+  freehire: 'https://freehire.dev/api/v1/jobs/search',
+  cosmoquick: 'https://api.cosmoquick.com/jobs',
+  meetfrank: 'https://api.meetfrank.com/ai/jobs'
+};
+
+const COUNTRY_NAMES = {
+  morocco: { codes: ['MA','Morocco','Maroc','المغرب','Morocco'], cities: ['Casablanca','Rabat','Marrakech','Fes','Tangier','Agadir','Marrakesh'] },
+  spain: { codes: ['ES','Spain','España','Espana','Spagna'], cities: ['Madrid','Barcelona','Valencia','Seville','Bilbao','Malaga','Alicante'] },
+  france: { codes: ['FR','France','Francia','Frankreich'], cities: ['Paris','Lyon','Marseille','Toulouse','Nice','Nantes','Strasbourg','Bordeaux','Lille','Montpellier'] },
+  belgium: { codes: ['BE','Belgium','België','Belgique'], cities: ['Brussels','Antwerp','Ghent','Bruges','Leuven','Liege','Charleroi'] },
+  netherlands: { codes: ['NL','Netherlands','Nederland','Holland'], cities: ['Amsterdam','Rotterdam','The Hague','Utrecht','Eindhoven','Groningen','Maastricht'] }
+};
+
+const CAT_KEYWORDS = {
+  development: ['developer','développeur','desarrollador','programmer','software engineer','frontend','backend','fullstack','full stack','web','mobile','app','application','software','ingeniero','coding','programming','react','angular','vue','node','python','java','javascript','typescript','php','ruby','golang','rust','swift','kotlin'],
+  design: ['designer','design','ux','ui','graphic','creative','art director','product designer','visual','diseñador','figma','photoshop','illustrator','sketch','invision','motion','animation'],
+  data: ['data','analyst','scientist','machine learning','ml','ai','artificial intelligence','business intelligence','bi','analytics','estadístico','data scientist','data analyst','data engineer','deep learning'],
+  devops: ['devops','cloud','aws','azure','gcp','infrastructure','sre','site reliability','sysadmin','docker','kubernetes','terraform','ci/cd','platform','jenkins','ansible'],
+  marketing: ['marketing','seo','sem','growth','content','social media','digital','community manager','marketeur','specialist','brand','acquisition','referral'],
+  product: ['product manager','product owner','pm','po','scrum master','agile','project manager','chef de projet','jefe de producto','producto','delivery manager']
+};
+
+const I18N = {
+  fr: {
+    hero_badge: "100% Gratuit — Multi-API", hero_title1: "Trouvez votre", hero_title2: "job idéal",
+    hero_subtitle: "Recherche d'emplois tech & créatifs au Maroc, Espagne, France, Belgique et Pays-Bas. Propulsé par 4 APIs gratuites.",
+    search_placeholder: "Développeur, Designer, Data Scientist...",
+    search_btn: "Rechercher",
+    filter_all_countries: "Tous les pays", filter_all_types: "Tous les types", filter_all_remote: "Tous les modes", filter_all_cats: "Toutes les catégories",
+    filter_fulltime: "Temps plein", filter_parttime: "Temps partiel", filter_contract: "Freelance / Contrat", filter_internship: "Stage",
+    filter_remote: "Télétravail", filter_onsite: "Sur site", filter_hybrid: "Hybride",
+    filter_dev: "Développement", filter_design: "Design & UX", filter_data: "Data & AI", filter_devops: "DevOps & Cloud", filter_marketing: "Marketing Digital", filter_product: "Product Management",
+    country_morocco: "Maroc", country_spain: "Espagne", country_france: "France", country_belgium: "Belgique", country_netherlands: "Pays-Bas",
+    stat_jobs: "Offres disponibles", stat_companies: "Entreprises", stat_remote: "Télétravail", stat_countries: "Pays couverts",
+    results_found: "Résultats", sort_newest: "Plus récent", sort_oldest: "Plus ancien",
+    empty_title: "Aucun résultat", empty_desc: "Essayez de modifier vos critères de recherche",
+    footer_text: 'JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank',
+    apply_now: "Postuler", description: "Description", requirements: "Compétences", location: "Lieu", salary: "Salaire", posted: "Publié",
+    remote: "Télétravail", visa: "Visa sponsorisé", type: "Type", company: "Entreprise", source: "Source",
+    loading: "Chargement...", error_loading: "Erreur lors du chargement", no_salary: "Non spécifié",
+    today: "Aujourd'hui", yesterday: "Hier", days_ago: "Il y a {n} jours"
+  },
+  en: {
+    hero_badge: "100% Free — Multi-API", hero_title1: "Find your", hero_title2: "dream job",
+    hero_subtitle: "Job search for tech & creative roles in Morocco, Spain, France, Belgium and Netherlands. Powered by 4 free APIs.",
+    search_placeholder: "Developer, Designer, Data Scientist...",
+    search_btn: "Search",
+    filter_all_countries: "All countries", filter_all_types: "All types", filter_all_remote: "All modes", filter_all_cats: "All categories",
+    filter_fulltime: "Full-time", filter_parttime: "Part-time", filter_contract: "Freelance / Contract", filter_internship: "Internship",
+    filter_remote: "Remote", filter_onsite: "On-site", filter_hybrid: "Hybrid",
+    filter_dev: "Development", filter_design: "Design & UX", filter_data: "Data & AI", filter_devops: "DevOps & Cloud", filter_marketing: "Digital Marketing", filter_product: "Product Management",
+    country_morocco: "Morocco", country_spain: "Spain", country_france: "France", country_belgium: "Belgium", country_netherlands: "Netherlands",
+    stat_jobs: "Available jobs", stat_companies: "Companies", stat_remote: "Remote jobs", stat_countries: "Countries",
+    results_found: "Results", sort_newest: "Newest", sort_oldest: "Oldest",
+    empty_title: "No results", empty_desc: "Try adjusting your search criteria",
+    footer_text: 'JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank',
+    apply_now: "Apply", description: "Description", requirements: "Skills", location: "Location", salary: "Salary", posted: "Posted",
+    remote: "Remote", visa: "Visa sponsored", type: "Type", company: "Company", source: "Source",
+    loading: "Loading...", error_loading: "Error loading jobs", no_salary: "Not specified",
+    today: "Today", yesterday: "Yesterday", days_ago: "{n} days ago"
+  },
+  es: {
+    hero_badge: "100% Gratuito — Multi-API", hero_title1: "Encuentra tu", hero_title2: "trabajo ideal",
+    hero_subtitle: "Búsqueda de empleos tech y creativos en Marruecos, España, Francia, Bélgica y Países Bajos. 4 APIs gratuitas.",
+    search_placeholder: "Desarrollador, Diseñador, Data Scientist...",
+    search_btn: "Buscar",
+    filter_all_countries: "Todos los países", filter_all_types: "Todos los tipos", filter_all_remote: "Todos los modos", filter_all_cats: "Todas las categorías",
+    filter_fulltime: "Tiempo completo", filter_parttime: "Medio tiempo", filter_contract: "Freelance / Contrato", filter_internship: "Prácticas",
+    filter_remote: "Remoto", filter_onsite: "Presencial", filter_hybrid: "Híbrido",
+    filter_dev: "Desarrollo", filter_design: "Diseño & UX", filter_data: "Data & IA", filter_devops: "DevOps & Cloud", filter_marketing: "Marketing Digital", filter_product: "Gestión Producto",
+    country_morocco: "Marruecos", country_spain: "España", country_france: "Francia", country_belgium: "Bélgica", country_netherlands: "Países Bajos",
+    stat_jobs: "Ofertas disponibles", stat_companies: "Empresas", stat_remote: "Remoto", stat_countries: "Países",
+    results_found: "Resultados", sort_newest: "Más reciente", sort_oldest: "Más antiguo",
+    empty_title: "Sin resultados", empty_desc: "Ajusta tus criterios de búsqueda",
+    footer_text: 'JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank',
+    apply_now: "Aplicar", description: "Descripción", requirements: "Habilidades", location: "Ubicación", salary: "Salario", posted: "Publicado",
+    remote: "Remoto", visa: "Visado", type: "Tipo", company: "Empresa", source: "Fuente",
+    loading: "Cargando...", error_loading: "Error al cargar", no_salary: "No especificado",
+    today: "Hoy", yesterday: "Ayer", days_ago: "Hace {n} días"
+  },
+  nl: {
+    hero_badge: "100% Gratis — Multi-API", hero_title1: "Vind je", hero_title2: "droombaan",
+    hero_subtitle: "Zoek naar tech & creatieve banen in Marokko, Spanje, Frankrijk, België en Nederland. 4 gratis APIs.",
+    search_placeholder: "Developer, Designer, Data Scientist...",
+    search_btn: "Zoeken",
+    filter_all_countries: "Alle landen", filter_all_types: "Alle types", filter_all_remote: "Alle modi", filter_all_cats: "Alle categorieën",
+    filter_fulltime: "Fulltime", filter_parttime: "Parttime", filter_contract: "Freelance / Contract", filter_internship: "Stage",
+    filter_remote: "Remote", filter_onsite: "Op locatie", filter_hybrid: "Hybride",
+    filter_dev: "Ontwikkeling", filter_design: "Design & UX", filter_data: "Data & AI", filter_devops: "DevOps & Cloud", filter_marketing: "Digital Marketing", filter_product: "Product Management",
+    country_morocco: "Marokko", country_spain: "Spanje", country_france: "Frankrijk", country_belgium: "België", country_netherlands: "Nederland",
+    stat_jobs: "Vacatures", stat_companies: "Bedrijven", stat_remote: "Remote", stat_countries: "Landen",
+    results_found: "Resultaten", sort_newest: "Nieuwste", sort_oldest: "Oudste",
+    empty_title: "Geen resultaten", empty_desc: "Pas je zoekcriteria aan",
+    footer_text: 'JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank',
+    apply_now: "Solliciteren", description: "Beschrijving", requirements: "Vaardigheden", location: "Locatie", salary: "Salaris", posted: "Geplaatst",
+    remote: "Remote", visa: "Visum", type: "Type", company: "Bedrijf", source: "Bron",
+    loading: "Laden...", error_loading: "Fout bij laden", no_salary: "Niet vermeld",
+    today: "Vandaag", yesterday: "Gisteren", days_ago: "{n} dagen geleden"
+  },
+  ar: {
+    hero_badge: "100% مجاني — Multi-API", hero_title1: "ابحث عن", hero_title2: "وظيفتك المثالية",
+    hero_subtitle: "ابحث عن وظائف التقنية والإبداع في المغرب وإسبانيا وفرنسا وبلجيكا وهولندا. مدعوم بأربع APIs مجانية.",
+    search_placeholder: "مطور، مصمم، عالم بيانات...",
+    search_btn: "بحث",
+    filter_all_countries: "جميع الدول", filter_all_types: "جميع الأنواع", filter_all_remote: "جميع الأوضاع", filter_all_cats: "جميع الفئات",
+    filter_fulltime: "دوام كامل", filter_parttime: "دوام جزئي", filter_contract: "مستقل / عقد", filter_internship: "تدريب",
+    filter_remote: "عن بعد", filter_onsite: "في الموقع", filter_hybrid: "هجين",
+    filter_dev: "تطوير", filter_design: "تصميم و UX", filter_data: "بيانات و AI", filter_devops: "DevOps و سحابة", filter_marketing: "تسويق رقمي", filter_product: "إدارة المنتج",
+    country_morocco: "المغرب", country_spain: "إسبانيا", country_france: "فرنسا", country_belgium: "بلجيكا", country_netherlands: "هولندا",
+    stat_jobs: "الوظائف المتاحة", stat_companies: "الشركات", stat_remote: "عن بعد", stat_countries: "الدول",
+    results_found: "النتائج", sort_newest: "الأحدث", sort_oldest: "الأقدم",
+    empty_title: "لا توجد نتائج", empty_desc: "حاول تعديل معايير البحث",
+    footer_text: 'JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank',
+    apply_now: "تقدم", description: "الوصف", requirements: "المهارات", location: "الموقع", salary: "الراتب", posted: "نُشر",
+    remote: "عن بعد", visa: "تأشيرة", type: "النوع", company: "الشركة", source: "المصدر",
+    loading: "جاري التحميل...", error_loading: "خطأ في التحميل", no_salary: "غير محدد",
+    today: "اليوم", yesterday: "أمس", days_ago: "منذ {n} يوم"
+  }
+};
+
+let currentLang = localStorage.getItem('jfinder-lang') || 'fr';
+let currentTheme = localStorage.getItem('jfinder-theme') || 'dark';
+let allJobs = [], filteredJobs = [];
+
+function _(key, vars) {
+  let text = (I18N[currentLang] && I18N[currentLang][key]) || (I18N['en'] && I18N['en'][key]) || key;
+  if (vars) for (const [k, v] of Object.entries(vars)) text = text.replace('{' + k + '}', v);
+  return text;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('jfinder-lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (_(k) !== k) el.innerHTML = _(k);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.dataset.i18nPlaceholder;
+    if (_(k) !== k) el.placeholder = _(k);
+  });
+  document.querySelectorAll('option[data-i18n]').forEach(opt => {
+    const k = opt.dataset.i18n;
+    if (_(k) !== k) opt.textContent = _(k);
+  });
+  renderJobs();
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  currentTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', currentTheme);
+  document.getElementById('themeIcon').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+  localStorage.setItem('jfinder-theme', currentTheme);
+}
+
+(function () {
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  document.getElementById('themeIcon').textContent = currentTheme === 'dark' ? '🌙' : '☀️';
+  setLang(currentLang);
+})();
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + (type || '');
+  t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function detectCountry(loc) {
+  if (!loc) return null;
+  const l = loc.toLowerCase();
+  for (const [c, data] of Object.entries(COUNTRY_NAMES)) {
+    if (data.codes.some(c2 => l.includes(c2.toLowerCase()))) return c;
+    for (const city of data.cities) { const aliases = [city, city + ',', city + ' ']; if (aliases.some(a => l.includes(a.toLowerCase()))) return c; }
+  }
+  return null;
+}
+
+function detectCategory(title, desc) {
+  const text = ((title || '') + ' ' + (desc || '')).toLowerCase();
+  for (const [cat, kws] of Object.entries(CAT_KEYWORDS))
+    if (kws.some(k => text.includes(k))) return cat;
+  return 'development';
+}
+
+// ---- NORMALIZERS ----
+function normArbeitnow(j) {
+  const jt = Array.isArray(j.job_types) ? j.job_types[0] : (j.job_type || '');
+  const loc = j.location || '';
+  return {
+    id: 'abn-' + (j.slug || Math.random().toString(36).slice(2)),
+    title: j.title || '', company: j.company_name || '', location: loc,
+    country: detectCountry(loc),
+    category: detectCategory(j.title, j.description),
+    description: (j.description || '').replace(/<[^>]*>/g, '').slice(0,600),
+    tags: j.tags || [], remote: j.remote === true || j.remote === 'true',
+    salary: '', type: jt, postedAt: j.created_at || '',
+    url: j.url || '', source: 'arbeitnow'
+  };
+}
+
+function normFreehire(j) {
+  const wm = j.work_mode || '';
+  const loc = j.location || (j.cities || []).join(', ');
+  const jt = j.job_type || (j.employment_type || '');
+  return {
+    id: 'fh-' + (j.public_slug || j.slug || Math.random().toString(36).slice(2)),
+    title: j.title || '', company: j.company || j.company_name || '', location: loc,
+    country: detectCountry(loc),
+    category: detectCategory(j.title, j.description),
+    description: (j.description || '').replace(/<[^>]*>/g, '').slice(0,600),
+    tags: j.tags || j.skills || [], remote: wm === 'remote' || j.remote === true,
+    salary: '', type: jt, postedAt: j.created_at || j.posted_at || '',
+    url: j.url || '', source: 'freehire'
+  };
+}
+
+function normCosmoquick(j) {
+  const loc = j.location || j.city || '';
+  return {
+    id: 'cq-' + (j.id || Math.random().toString(36).slice(2)),
+    title: j.title || '', company: j.company || j.company_name || '', location: loc,
+    country: detectCountry(loc),
+    category: detectCategory(j.title, j.description),
+    description: (j.description || '').replace(/<[^>]*>/g, '').slice(0,600),
+    tags: j.tags || j.skills || [], remote: j.remote === true || j.work_mode === 'remote',
+    salary: j.salary || '', type: j.type || j.job_type || '',
+    postedAt: j.created_at || j.posted_at || '',
+    url: j.url || j.apply_url || '', source: 'cosmoquick'
+  };
+}
+
+function normMeetfrank(j) {
+  const loc = j.location || j.city || '';
+  return {
+    id: 'mf-' + (j.id || Math.random().toString(36).slice(2)),
+    title: j.title || '', company: j.company || j.company_name || j.employer || '', location: loc,
+    country: detectCountry(loc),
+    category: detectCategory(j.title, j.description),
+    description: (j.description || '').replace(/<[^>]*>/g, '').slice(0,600),
+    tags: j.skills || j.tags || [], remote: j.remote === true || j.work_mode === 'remote',
+    salary: j.salary || '', type: j.type || j.job_type || j.employment_type || '',
+    postedAt: j.created_at || j.posted_at || j.published_at || '',
+    url: j.url || j.apply_url || '', source: 'meetfrank'
+  };
+}
+
+// ---- API FETCHERS ----
+async function fetchArbeitnow() {
+  const jobs = [];
+  try {
+    for (let p = 1; p <= 2; p++) {
+      const r = await fetch(APIS.arbeitnow + '?per_page=50&page=' + p);
+      if (r.ok) { const d = await r.json(); jobs.push(...(d.data || []).map(normArbeitnow)); }
+    }
+  } catch (e) {}
+  return jobs;
+}
+
+async function fetchFreehire() {
+  const jobs = [];
+  try {
+    const urls = [
+      APIS.freehire + '?limit=50&region=europe',
+      APIS.freehire + '?limit=50&region=africa',
+    ];
+    const results = await Promise.allSettled(urls.map(u => fetch(u)));
+    for (const res of results) {
+      if (res.status === 'fulfilled' && res.value.ok) {
+        const d = await res.value.json();
+        jobs.push(...(d.data || []).map(normFreehire));
+      }
+    }
+  } catch (e) {}
+  return jobs;
+}
+
+async function fetchCosmoquick() {
+  const jobs = [];
+  try {
+    const r = await fetch(APIS.cosmoquick + '?limit=50');
+    if (r.ok) {
+      let d;
+      try { d = await r.json(); } catch (e) { return jobs; }
+      const list = d.data || d.jobs || d.results || (Array.isArray(d) ? d : []);
+      jobs.push(...list.map(normCosmoquick));
+    }
+  } catch (e) {}
+  return jobs;
+}
+
+async function fetchMeetfrank() {
+  const jobs = [];
+  try {
+    const countries = ['morocco', 'france', 'spain', 'belgium', 'netherlands'];
+    const results = await Promise.allSettled(countries.map(c => fetch(APIS.meetfrank + '?country=' + c + '&pageSize=30')));
+    for (const res of results) {
+      if (res.status === 'fulfilled' && res.value.ok) {
+        let d;
+        try { d = await res.value.json(); } catch (e) { continue; }
+        const list = d.data || d.jobs || d.results || (Array.isArray(d) ? d : []);
+        jobs.push(...list.map(normMeetfrank));
+      }
+    }
+  } catch (e) {}
+  return jobs;
+}
+
+function genDemo() {
+  const companies = ['Google','Microsoft','Amazon','Meta','Spotify','Booking.com','Adyen','TomTom','ING','KBC','BNP Paribas','Société Générale','Capgemini','Atos','OCP Group','Inwi','Maroc Telecom','Orange','Telefónica','BBVA','Santander','Inditex','Heineken','Philips','ASML','KPMG','Deloitte','Accenture','Stripe','Shopify','Docker','MongoDB','Elastic','Canva','Notion','Figma'];
+  const titles = ['Senior Full Stack Developer','Frontend Engineer','Backend Developer','DevOps Engineer','Data Scientist','UX/UI Designer','Product Manager','Cloud Architect','Mobile Developer','ML Engineer','Site Reliability Engineer','Technical Lead','React Developer','Node.js Developer','Python Developer','Java Developer','Go Developer','Flutter Developer'];
+  const locations = ['Casablanca, Morocco','Rabat, Morocco','Marrakech, Morocco','Madrid, Spain','Barcelona, Spain','Valencia, Spain','Paris, France','Lyon, France','Marseille, France','Brussels, Belgium','Antwerp, Belgium','Amsterdam, Netherlands','Rotterdam, Netherlands','Utrecht, Netherlands','The Hague, Netherlands'];
+  const descs = ['We are looking for a talented developer to join our growing team. Cutting-edge projects with modern tech stack.','Join our innovative team building scalable solutions impacting millions of users worldwide.','Exciting opportunity with a leading tech company. Great benefits and flexible remote options.'];
+  const tagsList = [['JavaScript','React','Node.js','Git'],['Python','Django','PostgreSQL','Docker'],['Java','Spring Boot','Microservices'],['TypeScript','Angular','RxJS'],['Go','gRPC','Redis','Kubernetes']];
+  const types = ['fulltime','contract','parttime'];
+  const demo = [];
+  for (let i = 0; i < 30; i++) {
+    const loc = locations[Math.floor(Math.random() * locations.length)];
+    const title = titles[Math.floor(Math.random() * titles.length)];
+    demo.push({
+      id: 'demo-' + i, title, company: companies[Math.floor(Math.random() * companies.length)],
+      location: loc, country: detectCountry(loc), category: detectCategory(title, ''),
+      description: descs[Math.floor(Math.random() * descs.length)],
+      tags: tagsList[Math.floor(Math.random() * tagsList.length)],
+      remote: Math.random() > 0.4, salary: Math.random() > 0.5 ? Math.floor(40 + Math.random() * 80) + 'k - ' + Math.floor(60 + Math.random() * 100) + 'k €' : '',
+      type: types[Math.floor(Math.random() * types.length)], postedAt: new Date(Date.now() - Math.floor(Math.random() * 30) * 864e5).toISOString(),
+      url: '#', source: 'demo'
+    });
+  }
+  return demo;
+}
+
+function deduplicate(jobs) {
+  const seen = new Set();
+  return jobs.filter(j => {
+    const key = (j.title + '|' + j.company + '|' + j.location).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
+
+async function fetchAll() {
+  showLoading(true);
+  try {
+    const results = await Promise.allSettled([fetchArbeitnow(), fetchFreehire(), fetchCosmoquick(), fetchMeetfrank()]);
+    let jobs = [];
+    results.forEach(r => { if (r.status === 'fulfilled') jobs.push(...r.value); });
+    if (jobs.length < 20) jobs = jobs.concat(genDemo());
+    jobs = deduplicate(jobs);
+    allJobs = jobs;
+    filteredJobs = [...allJobs];
+    updateStats();
+    filterJobs();
+    const apis = ['Arbeitnow','Freehire','CosmoQuick','MeetFrank'];
+    const counts = results.map(r => r.status === 'fulfilled' ? r.value.length : 0);
+    showToast(counts.reduce((a,b) => a + b, 0) + ' offres (' + apis.map((n,i) => n + ': ' + counts[i]).join(', ') + ')', 'success');
+  } catch (e) {
+    allJobs = genDemo();
+    filteredJobs = [...allJobs];
+    updateStats();
+    filterJobs();
+    showToast('Mode démo activé', 'error');
+  }
+  showLoading(false);
+}
+
+function escapeHtml(s) {
+  if (typeof s !== 'string') return s;
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function timeAgo(date) {
+  if (!date) return '';
+  const days = Math.floor((Date.now() - new Date(date).getTime()) / 864e5);
+  if (days <= 0) return _('today');
+  if (days === 1) return _('yesterday');
+  return _('days_ago', { n: days });
+}
+
+function applyFilters() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const country = document.getElementById('countryFilter').value;
+  const type = document.getElementById('typeFilter').value;
+  const remote = document.getElementById('remoteFilter').value;
+  const category = document.getElementById('categoryFilter').value;
+  const sort = document.getElementById('sortSelect').value;
+
+  filteredJobs = allJobs.filter(job => {
+    if (query) {
+      const text = (job.title + ' ' + job.company + ' ' + job.location + ' ' + job.description).toLowerCase();
+      if (!text.includes(query)) return false;
+    }
+    if (country && job.country !== country) return false;
+    if (type && job.type !== type) return false;
+    if (remote === 'remote' && !job.remote) return false;
+    if (remote === 'onsite' && job.remote) return false;
+    if (category && job.category !== category) return false;
+    return true;
+  });
+
+  filteredJobs.sort((a, b) => {
+    if (sort === 'newest') return new Date(b.postedAt || 0) - new Date(a.postedAt || 0);
+    return new Date(a.postedAt || 0) - new Date(b.postedAt || 0);
+  });
+
+  document.getElementById('resultsCount').textContent = filteredJobs.length;
+  renderJobs();
+}
+
+function filterJobs() { applyFilters(); }
+
+function updateStats() {
+  animateNumber('statJobs', allJobs.length);
+  animateNumber('statCompanies', new Set(allJobs.map(j => j.company)).size);
+  animateNumber('statRemote', allJobs.filter(j => j.remote).length);
+}
+
+function animateNumber(id, target) {
+  const el = document.getElementById(id);
+  const start = parseInt(el.textContent) || 0;
+  const dur = 800, t0 = performance.now();
+  function update(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    el.textContent = Math.floor(start + (target - start) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+function renderJobs() {
+  const grid = document.getElementById('jobsGrid');
+  const empty = document.getElementById('emptyState');
+  if (filteredJobs.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  grid.innerHTML = filteredJobs.map(job => {
+    const tags = [];
+    if (job.remote) tags.push({ text: _('remote'), cls: 'remote' });
+    if (job.type) tags.push({ text: job.type, cls: '' });
+    if (job.category) tags.push({ text: _(job.category) || job.category, cls: '' });
+    const flag = { morocco: '🇲🇦', spain: '🇪🇸', france: '🇫🇷', belgium: '🇧🇪', netherlands: '🇳🇱' }[job.country] || '🌍';
+    const sc = 'source-' + job.source;
+    const sLabel = job.source.charAt(0).toUpperCase() + job.source.slice(1);
+    return `<div class="job-card" data-id="${escapeHtml(job.id)}">
+      <div class="job-card-header">
+        <div>
+          <div class="job-title">${escapeHtml(job.title)} <span class="source-badge ${sc}">${sLabel}</span></div>
+          <div class="job-company">${flag} ${escapeHtml(job.company)}</div>
+        </div>
+        ${job.salary ? '<div class="job-salary">' + escapeHtml(job.salary) + '</div>' : ''}
+      </div>
+      <div class="job-tags">${tags.map(t => '<span class="job-tag ' + t.cls + '">' + escapeHtml(t.text) + '</span>').join('')}</div>
+      <div class="job-footer">
+        <div class="job-meta"><span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(job.location || 'Remote')}</span><span><i class="fas fa-clock"></i> ${timeAgo(job.postedAt)}</span></div>
+        <a href="${job.url || '#'}" target="_blank" class="job-apply-btn" onclick="event.stopPropagation()">${_('apply_now')}</a>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.job-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const job = filteredJobs.find(j => j.id === card.dataset.id);
+      if (job) openModal(job);
+    });
+  });
+}
+
+function openModal(job) {
+  document.getElementById('modalTitle').textContent = job.title;
+  document.getElementById('modalCompany').textContent = job.company;
+  const flag = { morocco: '🇲🇦', spain: '🇪🇸', france: '🇫🇷', belgium: '🇧🇪', netherlands: '🇳🇱' }[job.country] || '🌍';
+  document.getElementById('modalBody').innerHTML =
+    `<div class="modal-section"><h4>${_('source')}</h4><p>${job.source.charAt(0).toUpperCase() + job.source.slice(1)}</p></div>
+    <div class="modal-section"><h4>${_('location')}</h4><p>${flag} ${escapeHtml(job.location || 'Remote')}</p></div>
+    <div class="modal-section"><h4>${_('type')}</h4><p>${escapeHtml(job.type || 'Full-time')}</p></div>
+    ${job.salary ? '<div class="modal-section"><h4>' + _('salary') + '</h4><p>' + escapeHtml(job.salary) + '</p></div>' : ''}
+    <div class="modal-section"><h4>${_('posted')}</h4><p>${timeAgo(job.postedAt)}</p></div>
+    <div class="modal-section"><h4>${_('description')}</h4><p>${escapeHtml(job.description || '')}</p></div>
+    ${job.tags && job.tags.length ? '<div class="modal-section"><h4>' + _('requirements') + '</h4><ul>' + job.tags.map(r => '<li>' + escapeHtml(r) + '</li>').join('') + '</ul></div>' : ''}
+    <a href="${job.url || '#'}" target="_blank" class="modal-apply-btn">${_('apply_now')}</a>`;
+  document.getElementById('jobModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() { document.getElementById('jobModal').classList.remove('active'); document.body.style.overflow = ''; }
+
+function showLoading(loading) {
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = loading;
+  btn.classList.toggle('loading', loading);
+}
+
+// EVENTS
+document.getElementById('searchBtn').addEventListener('click', filterJobs);
+document.getElementById('searchInput').addEventListener('keypress', e => { if (e.key === 'Enter') filterJobs(); });
+document.getElementById('countryFilter').addEventListener('change', filterJobs);
+document.getElementById('typeFilter').addEventListener('change', filterJobs);
+document.getElementById('remoteFilter').addEventListener('change', filterJobs);
+document.getElementById('categoryFilter').addEventListener('change', filterJobs);
+document.getElementById('sortSelect').addEventListener('change', filterJobs);
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('jobModal').addEventListener('click', e => { if (e.target.id === 'jobModal') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+document.querySelectorAll('.lang-btn').forEach(btn => btn.addEventListener('click', () => setLang(btn.dataset.lang)));
+document.querySelectorAll('.flag-badge').forEach(badge => {
+  badge.addEventListener('click', () => {
+    document.querySelectorAll('.flag-badge').forEach(b => b.classList.remove('active'));
+    badge.classList.add('active');
+    document.getElementById('countryFilter').value = badge.dataset.country;
+    filterJobs();
+  });
+});
+
+fetchAll();
+</script>
+</body>
+</html>

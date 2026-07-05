@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JobFinder — Recherche emploi IT & Design</title>
+<title>JobFinder</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
@@ -241,7 +241,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 <section class="results-section">
   <div class="results-header"><div class="results-count"><span data-i18n="results_found">Résultats</span>: <span id="resultsCount">0</span></div><select class="sort-select" id="sortSelect"><option value="newest" data-i18n="sort_newest">Plus récent</option><option value="oldest" data-i18n="sort_oldest">Plus ancien</option></select></div>
   <div class="jobs-grid" id="jobsGrid"></div>
-  <div class="empty-state" id="emptyState" style="display:none;"><div class="empty-state-icon">🔍</div><h3 data-i18n="empty_title">Aucun résultat</h3><p data-i18n="empty_desc">Essayez de modifier vos critères de recherche</p></div>
+  <div class="empty-state" id="emptyState" style="display:none;"><div class="empty-state-icon" id="emptyIcon">🔍</div><h3 id="emptyTitle" data-i18n="empty_title">Aucun résultat</h3><p id="emptyDesc" data-i18n="empty_desc">Essayez de modifier vos critères de recherche</p></div>
 </section>
 
 <footer class="footer"><div class="footer-line"></div><p data-i18n="footer_text">JobFinder — <a href="https://github.com/ucfzem" target="_blank">ucfzem</a> · Arbeitnow + Freehire + CosmoQuick + MeetFrank</p></footer>
@@ -383,7 +383,7 @@ const I18N = {
 
 let currentLang = localStorage.getItem('jfinder-lang') || 'fr';
 let currentTheme = localStorage.getItem('jfinder-theme') || 'dark';
-let allJobs = [], filteredJobs = [];
+let allJobs = [], filteredJobs = [], isFetching = false;
 
 function _(key, vars) {
   let text = (I18N[currentLang] && I18N[currentLang][key]) || (I18N['en'] && I18N['en'][key]) || key;
@@ -436,9 +436,11 @@ function showToast(msg, type) {
 function detectCountry(loc) {
   if (!loc) return null;
   const l = loc.toLowerCase();
+  const worldwide = ['worldwide', 'anywhere', 'remote', 'global', 'anywhere in the world', 'multiple locations', 'various locations', 'multiple countries'];
+  if (worldwide.some(w => l.includes(w))) return null;
   for (const [c, data] of Object.entries(COUNTRY_NAMES)) {
     if (data.codes.some(c2 => l.includes(c2.toLowerCase()))) return c;
-    for (const city of data.cities) { const aliases = [city, city + ',', city + ' ']; if (aliases.some(a => l.includes(a.toLowerCase()))) return c; }
+    for (const city of data.cities) { if (l.includes(city.toLowerCase())) return c; }
   }
   return null;
 }
@@ -607,6 +609,8 @@ function deduplicate(jobs) {
 }
 
 async function fetchAll() {
+  if (isFetching) return;
+  isFetching = true;
   showLoading(true);
   try {
     const results = await Promise.allSettled([fetchArbeitnow(), fetchFreehire(), fetchCosmoquick(), fetchMeetfrank()]);
@@ -625,9 +629,10 @@ async function fetchAll() {
     allJobs = genDemo();
     filteredJobs = [...allJobs];
     updateStats();
-    filterJobs();
-    showToast('Mode démo activé', 'error');
+    filterJobs(_('error_loading') + ' — Mode démo actif');
+    showToast(_('error_loading'), 'error');
   }
+  isFetching = false;
   showLoading(false);
 }
 
@@ -657,7 +662,7 @@ function applyFilters() {
       const text = (job.title + ' ' + job.company + ' ' + job.location + ' ' + job.description).toLowerCase();
       if (!text.includes(query)) return false;
     }
-    if (country && job.country !== country) return false;
+    if (country && job.country !== country && job.country !== null) return false;
     if (type && job.type !== type) return false;
     if (remote === 'remote' && !job.remote) return false;
     if (remote === 'onsite' && job.remote) return false;
@@ -674,7 +679,11 @@ function applyFilters() {
   renderJobs();
 }
 
-function filterJobs() { applyFilters(); }
+let searchTimer;
+function filterJobs() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => applyFilters(), 150);
+}
 
 function updateStats() {
   animateNumber('statJobs', allJobs.length);
@@ -694,10 +703,26 @@ function animateNumber(id, target) {
   requestAnimationFrame(update);
 }
 
-function renderJobs() {
+function renderJobs(errorMsg) {
   const grid = document.getElementById('jobsGrid');
   const empty = document.getElementById('emptyState');
-  if (filteredJobs.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+  const emptyIcon = document.getElementById('emptyIcon');
+  const emptyTitle = document.getElementById('emptyTitle');
+  const emptyDesc = document.getElementById('emptyDesc');
+  if (filteredJobs.length === 0) {
+    grid.innerHTML = '';
+    if (errorMsg) {
+      emptyIcon.textContent = '❌';
+      emptyTitle.textContent = _('error_loading');
+      emptyDesc.textContent = errorMsg;
+    } else {
+      emptyIcon.textContent = '🔍';
+      emptyTitle.textContent = _('empty_title');
+      emptyDesc.textContent = _('empty_desc');
+    }
+    empty.style.display = 'block';
+    return;
+  }
   empty.style.display = 'none';
   grid.innerHTML = filteredJobs.map(job => {
     const tags = [];
